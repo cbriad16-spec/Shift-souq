@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Shift Souq OMS</title>
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070707;--tx:#f5f4ef;--mu:#a3a29b;--ln:rgba(255,255,255,.12);--y:#fbbf1c;--card:rgba(255,255,255,.06);color-scheme:dark;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font-family:'Readex Pro',system-ui,sans-serif;line-height:1.6}
+.w{max-width:980px;margin:0 auto;padding:16px}
+h1{font-size:1.3rem;margin:0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 0}
+button,select,input{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:9px 14px}
+button{cursor:pointer}button.p{background:var(--y);color:#111;border:0;font-weight:600}
+select option{color:#111}
+.st{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:10px 0}
+.st div{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:12px 14px}.st b{display:block;font-size:1.6rem}.st span{color:var(--mu);font-size:.85rem}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.bar input{flex:1;min-width:150px}
+.f.on,.t.on{background:var(--y);color:#111;border-color:var(--y)}
+.o{background:var(--card);border:1px solid var(--ln);border-radius:18px;padding:14px;margin:10px 0;display:grid;gap:6px}
+.o .r{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}
+.o a{color:var(--y);text-decoration:none;font-weight:500}.mu{color:var(--mu);font-size:.85rem}
+.l{max-width:380px;margin:12vh auto;display:grid;gap:12px}.l input{width:100%;direction:ltr}
+.err{color:#ff6b5e;min-height:1.4em}
+.new{border-color:var(--y)}
+[hidden]{display:none!important}
+@media(min-width:700px){.st{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<form class="l" id="lg"><h1>Shift Souq OMS</h1><input id="em" type="email" placeholder="Email" autocomplete="username" required><input id="pw" type="password" placeholder="Mot de passe" autocomplete="current-password" required><button class="p">Connexion</button><div class="err" id="le"></div></form>
+<div class="w" id="app" hidden>
+ <div class="top"><h1>Shift Souq OMS</h1><div class="bar" style="margin:0"><button class="t on" data-v="o">الطلبيات</button><button class="t" data-v="c">الزبائن</button><button id="ex">CSV</button><button id="rf">تحديث</button><button id="lo">خروج</button></div></div>
+ <div class="st"><div><b id="s1">0</b><span>طلبيات جديدة</span></div><div><b id="s2">0</b><span>اليوم</span></div><div><b id="s3">0</b><span>كل الطلبيات</span></div><div><b id="s4">0</b><span>مبيعات مسلَّمة (دج)</span></div></div>
+ <div class="bar" id="fb"></div>
+ <div class="bar"><input id="q" placeholder="بحث: اسم، هاتف، ولاية"></div>
+ <div id="ls"></div>
+</div>
+<script>
+var SUPA_URL='https://jkxovzxwovcfixmzhaxg.supabase.co',SUPA_KEY='sb_publishable_l0CcY-r9SSkBcjFTy6Y-ww_Odi_NksI';
+var ST={new:'جديدة',confirmed:'مؤكدة',shipped:'مرسلة',delivered:'مسلَّمة',returned:'مرتجعة',cancelled:'ملغاة'};
+var tok=null,D=[],flt='all',view='o',cnt=-1,$=function(i){return document.getElementById(i)};
+try{tok=sessionStorage.getItem('oms')}catch(e){}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function api(p,o){o=o||{};o.headers=Object.assign({apikey:SUPA_KEY,'Content-Type':'application/json'},tok?{Authorization:'Bearer '+tok}:{},o.headers);return fetch(SUPA_URL+p,o).then(function(r){if(r.status===401){out();throw 0}if(!r.ok)throw 1;return r.status===204?null:r.text().then(function(t){return t?JSON.parse(t):null})})}
+function out(){tok=null;try{sessionStorage.removeItem('oms')}catch(e){}$('app').hidden=true;$('lg').hidden=false}
+function show(){$('lg').hidden=true;$('app').hidden=false;load()}
+$('lg').onsubmit=function(e){e.preventDefault();$('le').textContent='';if(!SUPA_URL||!SUPA_KEY){$('le').textContent='SUPA_URL أو SUPA_KEY فارغ في الكود';return}
+fetch(SUPA_URL+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:SUPA_KEY,'Content-Type':'application/json'},body:JSON.stringify({email:$('em').value,password:$('pw').value})}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error_description||j.msg||j.message||'Erreur');return j})}).then(function(j){tok=j.access_token;try{sessionStorage.setItem('oms',tok)}catch(e){}show()}).catch(function(e){$('le').textContent=(e&&e.message)||'Erreur réseau'})};
+$('lo').onclick=out;$('rf').onclick=load;$('q').oninput=draw;
+document.querySelectorAll('.t').forEach(function(b){b.onclick=function(){view=b.dataset.v;document.querySelectorAll('.t').forEach(function(x){x.classList.toggle('on',x===b)});draw()}});
+function load(){api('/rest/v1/orders?select=*&order=created_at.desc&limit=2000').then(function(r){var n=r.filter(function(o){return o.status==='new'}).length;if(cnt>=0&&n>cnt)beep();cnt=n;D=r;draw()}).catch(function(){$('ls').innerHTML='<p class="err">ما نجمناش نقراو الطلبيات: تأكد أنك دخلت setup.sql في Supabase.</p>'})}
+function beep(){try{var a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator();o.connect(a.destination);o.frequency.value=880;o.start();o.stop(a.currentTime+.25)}catch(e){}}
+function fbar(){$('fb').innerHTML=['all'].concat(Object.keys(ST)).map(function(k){return '<button class="f'+(flt===k?' on':'')+'" data-k="'+k+'">'+(k==='all'?'الكل':ST[k])+'</button>'}).join('');$('fb').hidden=view!=='o';$('fb').querySelectorAll('.f').forEach(function(b){b.onclick=function(){flt=b.dataset.k;draw()}})}
+function draw(){var q=$('q').value.trim().toLowerCase(),today=new Date().toDateString();
+$('s1').textContent=D.filter(function(o){return o.status==='new'}).length;$('s2').textContent=D.filter(function(o){return new Date(o.created_at).toDateString()===today}).length;$('s3').textContent=D.length;$('s4').textContent=D.filter(function(o){return o.status==='delivered'}).reduce(function(a,o){return a+(o.total||0)},0);
+fbar();var L=D.filter(function(o){return(flt==='all'||o.status===flt)&&(!q||(o.name+o.phone+o.wilaya).toLowerCase().indexOf(q)>-1)});
+if(view==='c'){var M={};L.forEach(function(o){var c=M[o.phone]||(M[o.phone]={n:o.name,p:o.phone,w:o.wilaya,k:0,s:0,d:o.created_at});c.k++;if(o.status==='delivered')c.s+=o.total||0});
+$('ls').innerHTML=Object.keys(M).map(function(k){var c=M[k];return '<div class="o"><div class="r"><b>'+esc(c.n)+'</b><span class="mu">'+esc(c.w)+'</span></div><div class="r"><a href="tel:'+esc(c.p)+'" dir="ltr">'+esc(c.p)+'</a><span>'+c.k+' طلبية · '+c.s+' دج مسلَّمة</span></div></div>'}).join('')||'<p class="mu">ما كاين حتى زبون.</p>';return}
+$('ls').innerHTML=L.map(function(o){var wa='https://wa.me/213'+o.phone.slice(1);return '<div class="o'+(o.status==='new'?' new':'')+'"><div class="r"><b>'+esc(o.name)+'</b><span class="mu">#'+o.id+' · '+new Date(o.created_at).toLocaleString('fr-DZ')+'</span></div><div class="r"><a href="tel:'+esc(o.phone)+'" dir="ltr">'+esc(o.phone)+'</a><a href="'+wa+'" target="_blank" rel="noopener">WhatsApp</a></div><div>'+esc(o.wilaya)+' · '+esc(o.delivery)+'</div><div>'+esc(o.model)+' · '+o.offer+' pièce(s) · <b>'+o.total+' دج</b></div><div class="r"><select data-id="'+o.id+'">'+Object.keys(ST).map(function(k){return '<option value="'+k+'"'+(o.status===k?' selected':'')+'>'+ST[k]+'</option>'}).join('')+'</select><button data-del="'+o.id+'">حذف</button></div></div>'}).join('')||'<p class="mu">ما كاين حتى طلبية.</p>';
+$('ls').querySelectorAll('select').forEach(function(s){s.onchange=function(){api('/rest/v1/orders?id=eq.'+s.dataset.id,{method:'PATCH',body:JSON.stringify({status:s.value}),headers:{Prefer:'return=minimal'}}).then(load).catch(function(){alert('ما تسجلش التغيير')})}});
+$('ls').querySelectorAll('[data-del]').forEach(function(b){b.onclick=function(){if(confirm('حذف الطلبية #'+b.dataset.del+'؟'))api('/rest/v1/orders?id=eq.'+b.dataset.del,{method:'DELETE'}).then(load).catch(function(){})}})}
+$('ex').onclick=function(){var h=['id','date','name','phone','wilaya','delivery','model','offer','total','status'],c=[h.join(',')].concat(D.map(function(o){return[o.id,o.created_at,o.name,o.phone,o.wilaya,o.delivery,o.model,o.offer,o.total,o.status].map(function(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'}).join(',')})).join('\n');
+var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+c],{type:'text/csv'}));a.download='orders.csv';a.click()};
+if(tok&&SUPA_URL)show();setInterval(function(){if(tok)load()},30000);
+</script>
+</body>
+</html>
